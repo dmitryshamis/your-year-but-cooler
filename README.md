@@ -1,5 +1,7 @@
 # Your year, but cooler
 
+An experiment by Dmitry Shamis at [The Creative Brand](https://thecreativebrand.io)
+
 Turn a company's year into abstract art in its own color. Every picture comes from two years of numbers, and no two companies get the same one.
 
 ![Nvidia's fiscal 2024 in Ether, Burst and Strokes](gallery/nvidia-2024-three.jpg)

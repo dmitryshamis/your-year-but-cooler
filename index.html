@@ -17,6 +17,9 @@ main, footer { max-width: 1280px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48
 header { padding: clamp(32px, 6vw, 72px) 0 32px; max-width: 42rem; }
 h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 600; margin: 0 0 16px; text-wrap: balance; }
 header p { font-size: 1.15rem; margin: 0; color: var(--soft); }
+header .by-line { font-size: 1rem; margin-top: 16px; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
 h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 8px; }
 .work { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
 .art { position: sticky; top: 24px; }
@@ -78,6 +81,7 @@ footer p { max-width: 44rem; }
 <header>
   <h1>Your year, but cooler</h1>
   <p>Type in your numbers and your brand color. Any company works, public or private. The art is drawn here, in your browser. Your numbers never leave your computer.</p>
+  <p class="by-line">An experiment by Dmitry Shamis at <a href="https://thecreativebrand.io">The Creative Brand</a></p>
 </header>
 
 <div class="work">
@@ -132,14 +136,14 @@ footer p { max-width: 44rem; }
 
 <section class="gallery">
   <h2>Twelve years worth remembering</h2>
-  <p class="hint">Drawn from public quarterly reports. Choose one to see its numbers, or type in your own above.</p>
+  <p class="hint">Drawn from public quarterly reports. Choose one to see its numbers, or type in your own above. Company names and colors belong to their owners, who have nothing to do with this project.</p>
   <ul id="years"></ul>
 </section>
 </main>
 
 <footer>
   <p>The picture shows how your year moved, such as growth, profit and loss. It never shows amounts. If even that is private, think before you post it.</p>
-  <p>Company names and colors belong to their owners, who have nothing to do with this project.</p>
+  <p>An experiment by Dmitry Shamis at <a href="https://thecreativebrand.io">The Creative Brand</a>.</p>
 </footer>
 
 <script>
