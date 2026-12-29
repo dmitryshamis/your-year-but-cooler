@@ -35,6 +35,18 @@ class Numbers(unittest.TestCase):
     def test_losing_every_customer_shows(self):
         self.assertEqual(year(**{**GOOD, "customers": [100] * 7 + [0]})["customers"], 0.2)
 
+    def test_yearly_totals(self):
+        totals = read("year,revenue,net_income,customers\n2023,1,1,1\n2024,400,-40,10\n2025,600,60,20\n")
+        quarters = year(**{**GOOD, "net_income": [-10] * 4 + [15] * 4, "gross_profit": [None] * 8})
+        for k in ("power", "margin", "net", "last_year", "customers"):
+            np.testing.assert_allclose(totals[k], quarters[k])
+        with self.assertRaisesRegex(ValueError, "two years"):
+            read("year,revenue,net_income\n2025,600,60\n")
+        with self.assertRaisesRegex(ValueError, "missing sales for this year\\."):
+            read("year,revenue,net_income\n2024,400,1\n2025,,60\n")
+        d = read("year,quarter,revenue,net_income\n" + "".join(f"{2024 + i // 4},{i % 4 + 1},{100 + i},5\n" for i in range(8)))
+        self.assertGreater(np.ptp(d["net"]), 0)  # a year column alone doesn't make them yearly
+
     def test_wild_growth_is_held(self):
         d = year(**{**GOOD, "revenue": [1] * 4 + [900] * 4, "customers": [1] * 7 + [500]})
         self.assertEqual(d["power"].max(), 5)

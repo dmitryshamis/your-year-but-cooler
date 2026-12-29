@@ -1,6 +1,6 @@
 # Your year, but cooler
 
-Turn a company's year into abstract art in its own color. Every picture comes from eight quarters of numbers, and no two companies get the same one.
+Turn a company's year into abstract art in its own color. Every picture comes from two years of numbers, and no two companies get the same one.
 
 ![Nvidia's fiscal 2024 in Ether, Burst and Strokes](gallery/nvidia-2024-three.jpg)
 
@@ -23,6 +23,16 @@ The picture never shows amounts, but it does show whether the year was good or b
 | **Gross profit** | optional; left blank, it counts as half of sales |
 | **Customers** | optional; at the end of each year |
 | **Your color** | a code such as `76B900` |
+
+Only have yearly totals? Two years are enough. Choose "Yearly totals only" on the page, or give your file a `year` column and one row a year:
+
+```
+year,revenue,net_income
+2024,1000,60
+2025,1300,95
+```
+
+The four quarters then count as alike, so the picture shows how the year went but not how it unfolded.
 
 ## Three styles
 

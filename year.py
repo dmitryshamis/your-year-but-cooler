@@ -12,8 +12,8 @@ import numpy as np
 COLUMNS = {"revenue": "sales", "gross_profit": "gross profit", "net_income": "net profit", "customers": "customers"}
 
 
-def place(column, i):
-    return f"{COLUMNS[column]} for {'last' if i < 4 else 'this'} year, Q{i % 4 + 1}"
+def place(column, i, size):
+    return f"{COLUMNS[column]} for {'last' if i < size / 2 else 'this'} year" + (f", Q{i % 4 + 1}" if size == 8 else "")
 
 
 def number(text, what):
@@ -33,29 +33,34 @@ def number(text, what):
 
 
 def read(text, end=None):
-    """Eight quarters from a CSV, oldest first: last year, then the year to draw. `end` picks a year from a longer file."""
+    """Eight quarters from a CSV, oldest first: last year, then the year to draw. `end` picks a year from a longer file.
+
+    With a `year` column and one row a year, the rows are yearly totals, and the year's four quarters count as alike.
+    """
     rows = [r for r in csv.DictReader(io.StringIO(text.lstrip("\ufeff")), skipinitialspace=True) if any((v or "").strip() for v in r.values() if isinstance(v, str))]
     if not rows or not {"revenue", "net_income"} <= set(rows[0]):
         raise ValueError("The file needs a first row naming its columns, with at least revenue and net_income.")
+    totals = "year" in rows[0] and len({r["year"] for r in rows}) == len(rows)
+    size = 2 if totals else 8
     last = len(rows) - 1
     if end:
-        ends = [(r.get("quarter_end") or "").strip() for r in rows]
+        ends = [(r.get("year" if totals else "quarter_end") or "").strip() for r in rows]
         if end not in ends:
-            raise ValueError(f"No quarter ends on {end}. This file has: {', '.join(ends)}.")
+            raise ValueError(f"No {'year is called' if totals else 'quarter ends on'} {end}. This file has: {', '.join(ends)}.")
         last = ends.index(end)
-    if last < 7:
-        raise ValueError("I need eight quarters in a row: the year to draw, and the year before it to compare with.")
-    rows = rows[last - 7:last + 1]
-    table = {k: [number(r.get(k), place(k, i)) for i, r in enumerate(rows)] for k in COLUMNS}
+    if last < size - 1:
+        raise ValueError(f"I need {'two years' if totals else 'eight quarters'} in a row: the year to draw, and the year before it to compare with.")
+    rows = rows[last - size + 1:last + 1]
+    table = {k: [number(r.get(k), place(k, i, size)) for i, r in enumerate(rows)] for k in COLUMNS}
     for k in ("revenue", "net_income"):
         if None in table[k]:
-            raise ValueError(f"I'm missing {place(k, table[k].index(None))}.")
-    return year(**table)
+            raise ValueError(f"I'm missing {place(k, table[k].index(None), size)}.")
+    return year(**{k: [v for v in table[k] for _ in range(8 // size)] for k in table})
 
 
 def year(revenue, gross_profit, net_income, customers):
     if min(revenue) <= 0:
-        raise ValueError("Every quarter needs revenue above zero, because growth is measured from it.")
+        raise ValueError("Every sales number has to be above zero, because growth is measured from it.")
     if any(c is not None and c < 0 for c in customers):
         raise ValueError("Customers can't be below zero.")
     # A blank gross profit counts as half of revenue: neither a dark year nor a bright one.

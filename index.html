@@ -29,6 +29,8 @@ h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 8px; }
 section { margin-bottom: 28px; }
 .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .top h2 { margin: 0; }
+.by { display: flex; gap: 20px; margin-bottom: 8px; }
+.by input { accent-color: var(--ink); }
 .hint { color: var(--soft); font-size: .9rem; margin: 0 0 12px; }
 table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 th { font-weight: 500; font-size: .85rem; text-align: left; padding: 4px; vertical-align: bottom; }
@@ -75,7 +77,7 @@ footer p { max-width: 44rem; }
 <main>
 <header>
   <h1>Your year, but cooler</h1>
-  <p>Type in eight quarters and your brand color. Any company works, public or private. The art is drawn here, in your browser. Your numbers never leave your computer.</p>
+  <p>Type in your numbers and your brand color. Any company works, public or private. The art is drawn here, in your browser. Your numbers never leave your computer.</p>
 </header>
 
 <div class="work">
@@ -83,9 +85,14 @@ footer p { max-width: 44rem; }
   <section>
     <div class="top"><h2>Your numbers</h2><button type="button" id="clear">Start from scratch</button></div>
     <p class="hint">Use any currency, in thousands or millions, as long as it's the same all the way down. Losses are negative. Use a point for decimals, as in 1.5. You can paste a block from a spreadsheet.</p>
-    <table>
+    <fieldset class="by" aria-label="What numbers do you have?">
+      <label><input type="radio" name="by" value="quarters" checked> By quarter</label>
+      <label><input type="radio" name="by" value="totals"> Yearly totals only</label>
+    </fieldset>
+    <p class="hint" id="alike" hidden>The picture will treat all four quarters alike. If you have them, quarters tell a fuller story.</p>
+    <table id="table">
       <thead><tr><th scope="col"><span hidden>Quarter</span></th><th scope="col">Sales</th><th scope="col">Net profit</th><th scope="col">Gross profit <small>optional</small></th></tr></thead>
-      <tbody id="rows"></tbody>
+      <tbody id="quarters"></tbody><tbody id="totals" hidden></tbody>
     </table>
   </section>
   <section>
@@ -154,14 +161,21 @@ const YEARS = [
 const $ = id => document.getElementById(id);
 const COLUMNS = ["revenue", "net_income", "gross_profit"], LABELS = ["Sales", "Net profit", "Gross profit"];
 
-$("rows").innerHTML = [...Array(8)].map((_, r) => {
-  const name = `${r < 4 ? "Last" : "This"} year, Q${r % 4 + 1}`;
-  return `<tr class="${r > 3 ? "now" : ""}${r == 4 ? " gap" : ""}"><th scope="row">${name}</th>` +
+const ROWS = { quarters: 8, totals: 2 };
+for (const [by, size] of Object.entries(ROWS)) $(by).innerHTML = [...Array(size)].map((_, r) => {
+  const now = r >= size / 2, name = `${now ? "This" : "Last"} year${size == 8 ? `, Q${r % 4 + 1}` : ""}`;
+  return `<tr class="${now ? "now" : ""}${r == 4 ? " gap" : ""}"><th scope="row">${name}</th>` +
     LABELS.map((l, c) => `<td><input type="text" data-r="${r}" data-c="${c}" aria-label="${l}, ${name}"></td>`).join("") + "</tr>";
 }).join("");
-const cell = (r, c) => document.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+const by = () => new FormData($("form")).get("by");
+const cell = (r, c) => $(by()).querySelector(`[data-r="${r}"][data-c="${c}"]`);
+function show(which) {
+  document.querySelector(`[name=by][value=${which}]`).checked = true;
+  for (const b in ROWS) $(b).hidden = b != which;
+  $("alike").hidden = which != "totals";
+}
 
-$("rows").addEventListener("paste", e => {
+$("table").addEventListener("paste", e => {
   const block = e.clipboardData.getData("text").replace(/\r?\n$/, "").split(/\r?\n/).map(l => l.split("\t"));
   if (block.length == 1 && block[0].length == 1) return;
   e.preventDefault();
@@ -171,17 +185,24 @@ $("rows").addEventListener("paste", e => {
 
 // Numbers in and out of CSV, the same file art.py reads.
 const quote = v => /[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
-const toCSV = () => ["quarter_end,revenue,net_income,gross_profit,customers", ...[...Array(8)].map((_, r) =>
-  [`${r < 4 ? "last" : "this"} year Q${r % 4 + 1}`, ...COLUMNS.map((_, c) => cell(r, c).value.trim()), r == 3 ? $("then").value.trim() : r == 7 ? $("now").value.trim() : ""].map(quote).join(","))].join("\n") + "\n";
+function toCSV() {
+  const size = ROWS[by()], half = size / 2;
+  return [`${size == 2 ? "year" : "quarter_end"},revenue,net_income,gross_profit,customers`, ...[...Array(size)].map((_, r) =>
+    [`${r < half ? "last" : "this"} year${size == 8 ? ` Q${r % 4 + 1}` : ""}`, ...COLUMNS.map((_, c) => cell(r, c).value.trim()),
+      r == half - 1 ? $("then").value.trim() : r == size - 1 ? $("now").value.trim() : ""].map(quote).join(","))].join("\n") + "\n";
+}
 function fromCSV(text, end) {
   const lines = text.replace(/^\ufeff/, "").split(/\r?\n/).filter(l => l.replace(/[,\s]/g, "")).map(l =>
     [...("," + l).matchAll(/,(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m => (m[1] ?? m[2]).replaceAll('""', '"').trim()));
   const head = lines.shift() || [], at = head.indexOf("quarter_end");
+  const named = lines.map(l => l[head.indexOf("year")]), totals = head.includes("year") && new Set(named).size == lines.length;  // the same rule as year.py
+  const size = totals ? 2 : 8;
   const last = end ? lines.findIndex(l => l[at] == end) : lines.length - 1;
-  if (!head.includes("revenue") || !head.includes("net_income") || last < 7) return say("That file needs columns named revenue and net_income, and at least eight quarters.", true);
-  const year = lines.slice(last - 7, last + 1), get = (r, k) => year[r][head.indexOf(k)] || "";
+  if (!head.includes("revenue") || !head.includes("net_income") || last < size - 1) return say("That file needs columns named revenue and net_income, and at least eight quarters or two years.", true);
+  show(totals ? "totals" : "quarters");
+  const year = lines.slice(last - size + 1, last + 1), get = (r, k) => year[r][head.indexOf(k)] || "";
   year.forEach((_, r) => COLUMNS.forEach((k, c) => { cell(r, c).value = get(r, k); cell(r, c).classList.remove("wrong"); }));
-  $("then").value = get(3, "customers"); $("now").value = get(7, "customers");
+  $("then").value = get(size / 2 - 1, "customers"); $("now").value = get(size - 1, "customers");
   return true;
 }
 
@@ -202,7 +223,7 @@ function download(name, blob) {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 $("clear").onclick = () => {
-  const boxes = [...document.querySelectorAll("#rows input, #then, #now")];
+  const boxes = [...document.querySelectorAll("#table input, #then, #now")];
   if (boxes.some(b => b.value.trim()) && !confirm("Clear all the numbers and start with a blank form?")) return;
   boxes.forEach(b => { b.value = ""; b.classList.remove("wrong"); });
   $("hex").value = $("hex").defaultValue; paint($("hex").value);
@@ -285,12 +306,12 @@ function draw(job, note) {
 $("form").onsubmit = e => {
   e.preventDefault();
   let first;
-  for (let r = 0; r < 8; r++) for (const c of [0, 1]) {
+  for (let r = 0; r < ROWS[by()]; r++) for (const c of [0, 1]) {
     const box = cell(r, c), empty = !box.value.trim();
     box.classList.toggle("wrong", empty);
     if (empty) first ??= box;
   }
-  if (first) { first.focus(); return say("Fill in sales and net profit for all eight quarters.", true); }
+  if (first) { first.focus(); return say(`Fill in sales and net profit for ${by() == "totals" ? "both years" : "all eight quarters"}.`, true); }
   if (!/^#?[0-9a-f]{6}$/i.test($("hex").value)) { $("hex").focus(); return say("The color should look like 7A4FE0.", true); }
   draw({ text: toCSV(), color: $("hex").value, style: style(), width: 800, quick: true }, "Drawing.");
 };
@@ -299,6 +320,7 @@ $("large").onclick = () => draw({ ...latest.job, width: 2400, quick: false }, "D
 const style = () => new FormData($("form")).get("style");
 const titled = s => s[0].toUpperCase() + s.slice(1);
 $("form").onchange = e => {
+  if (e.target.name == "by") show(by());
   if (e.target.name == "style") document.querySelectorAll("#years img").forEach((img, i) => img.src = `gallery/${YEARS[i][0]}-${YEARS[i][1]}-${style()}.jpg`);
 };
 $("years").innerHTML = YEARS.map(([file, year, , , name, note], i) =>

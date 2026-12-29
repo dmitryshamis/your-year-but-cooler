@@ -66,7 +66,7 @@ def main():
     p.add_argument("numbers", help="a CSV file; start from template.csv")
     p.add_argument("--color", required=True, help="the brand color, such as 76B900")
     p.add_argument("--style", choices=[*STYLES, "all"], default="all")
-    p.add_argument("--end", help="the year's last quarter end, if the file holds more than one year")
+    p.add_argument("--end", help="which year, if the file holds more than one: its last quarter_end, or its year in a file of yearly totals")
     p.add_argument("--width", type=int, default=1600, help="in pixels (default 1600)")
     p.add_argument("--film", action="store_true", help="also make a 12-second Ether film (slow)")
     a = p.parse_args()
