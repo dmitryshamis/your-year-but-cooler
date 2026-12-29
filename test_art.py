@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 
 from art import STYLES, still
+from styles import strokes
 from year import color, number, read, year
 
 TEMPLATE = Path(__file__).with_name("template.csv").read_text()
@@ -67,6 +68,14 @@ class Numbers(unittest.TestCase):
 
 
 class Pictures(unittest.TestCase):
+    def test_strokes_climb_in_a_good_year_and_never_hide(self):
+        turning = {**GOOD, "revenue": [100] * 8, "net_income": [10] * 4 + [-10, 10, -10, 10]}
+        for seed in range(50):
+            good, turns = (strokes.line(year(**n), np.random.default_rng(seed)) for n in (GOOD, turning))
+            self.assertTrue(all(np.sin(m[1]) < 0 for m in good))
+            heights = sorted(m[0][1] + np.sin(m[1]) * m[3] / 2 for m in turns)
+            self.assertGreater(min(np.diff(heights)), turns[0][4] / 2)
+
     def test_same_numbers_same_picture(self):
         for style in STYLES:
             a, b = (np.asarray(still(TEMPLATE, "7A4FE0", style, 120)) for _ in range(2))

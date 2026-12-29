@@ -73,22 +73,33 @@ def stroke(paint, S, rng, tones, start, angle, bend, reach, wide, tone, black, s
 
 def line(d, rng):
     swing = 0.62 + 0.18 * np.tanh(1.5 * np.log(d["customers"]))
-    marks, at = [], np.zeros(2)
+    marks, tips, lanes, at = [], [], [], np.zeros(2)
     for q, (p, net, margin) in enumerate(zip(d["power"], d["net"], d["margin"])):
         up, drop, loss = np.clip((p - 1) / 1.5, 0, 1), max(1 - p, 0), max(-net, 0)
         fall = min(drop + 0.7 * loss, 1.3) if loss else 0
         tone, black, dry = 0.36 + 0.85 * max(net, 0) - 0.30 * min(drop + loss, 1), 0.32 * (1 - margin) * (loss == 0), min(loss, 1.5) / 1.5
-        rise = 0.24 * up + 0.25 * max(net, 0) - 0.42 * np.tanh(1.4 * fall) + rng.normal(0, 0.03)
-        rise = np.copysign(max(abs(rise), 0.17), rise)  # even a level quarter needs room to turn
+        rise, wide = 0.24 * up + 0.25 * max(net, 0) - 0.42 * np.tanh(1.4 * fall), 0.115 * p ** 0.85
+        way = -1 if rise < 0 else 1  # the numbers choose up or down; the wobble only changes how steeply
+        rise = way * max(way * (rise + rng.normal(0, 0.03)), 0.17)  # even a level quarter needs room to turn
         angle = -rise if q % 2 == 0 else np.pi + rise
         bend = rng.choice([-1, 1]) * rng.uniform(0.04, 0.16)
         heading = angle + bend * (np.linspace(0, 1, STEPS) - 0.3)
-        marks.append([at, angle, bend, swing, 0.115 * p ** 0.85, tone, black, up, dry])
-        at = at + np.array([np.cos(heading).mean(), np.sin(heading).mean()]) * swing * 0.93
-    ends = np.array([m[0] for m in marks] + [at])
+        step = np.array([np.cos(heading).mean(), np.sin(heading).mean()]) * swing * 0.93
+        # A turnaround heads back over an earlier stroke, so it makes a hairpin and runs alongside instead.
+        middle = at[1] + step[1] / 2
+        room = lambda y: min((abs(y - lane) / (wide + w) * 2 for lane, w in lanes), default=1)
+        if room(middle) < 0.45:
+            beside = [lane + side * 0.85 * (wide + w) / 2 for lane, w in lanes for side in (-1, 1)]
+            y = min((y for y in beside if room(y) > 0.8), key=lambda y: abs(y - middle), default=middle)
+            at, middle = at + [0, y - middle], y
+        lanes.append((middle, wide))
+        marks.append([at, angle, bend, swing, wide, tone, black, up, dry])
+        tips += [at, at + step]
+        at = at + step
+    ends = np.array(tips)
     if d["last_year"] < 0:  # the mirror image
         ends[:, 0] *= -1
-        for m, end in zip(marks, ends):
+        for m, end in zip(marks, ends[::2]):
             m[:3] = end, np.pi - m[1], -m[2]
     spot = 0.5 - 0.5 * np.tanh(d["last_year"] / 0.12)  # 0 is high and left, 1 is low and right
     first, last = marks[0][4] / 2 + 0.04, marks[-1][4] / 2 + 0.03
