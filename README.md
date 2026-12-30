@@ -87,3 +87,5 @@ The twelve years in `companies/` come from public quarterly reports. Some things
 ## License
 
 [MIT](LICENSE)
+
+The code is free to use, but the logo, the handwriting and the arrow in `brand/` belong to The Creative Brand. Swap in your own if you make a copy. The two typefaces there, League Spartan and Newsreader, have their own open license (`brand/OFL.txt`).
