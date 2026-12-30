@@ -132,6 +132,8 @@ dialog::backdrop { background: rgba(11, 21, 48, .82); }
 footer { margin-top: clamp(80px, 10vw, 128px); padding-top: 32px; padding-bottom: 64px; }
 footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 40px; padding-left: 0; padding-right: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: calc(100% - 2 * clamp(20px, 4vw, 48px)); max-width: 1208px; }
 footer .lead { margin: 0 0 24px; }
+.more { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 14px; }
+.more a { padding: 8px 0; }
 .small { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 40px; }
 .share { border: 1.5px solid var(--navy); padding: 24px; }
 .share p { margin-top: 6px; }
@@ -283,7 +285,8 @@ footer .lead { margin: 0 0 24px; }
 <footer><div class="wrap">
   <h2>Hey, I’m Dmitry</h2>
   <div><p class="lead">I’m a former engineer who went on to run brand and creative teams. Now I build AI that powers your business (or has some fun with it, like this).</p>
-  <p class="row"><a class="button main" href="https://www.linkedin.com/in/dmitryshamis" target="_blank" rel="noopener">Come say hi</a></p></div>
+  <p class="row"><a class="button main" href="https://www.linkedin.com/in/dmitryshamis" target="_blank" rel="noopener">Come say hi</a></p>
+  <p class="more"><a href="https://www.thecreativebrand.io/whats-your-process" target="_blank" rel="noopener">Listen to my podcast</a><a href="https://thebriefcreative.io" target="_blank" rel="noopener">Read my newsletter</a></p></div>
   <div class="quiet small">
     <p>Your numbers stay on your device. The picture won’t show your amounts, but it does show if the year was good or bad, so think before you post.</p>
     <p>The gallery uses public quarterly reports. Company names and colors belong to their owners, who have nothing to do with this.</p>
