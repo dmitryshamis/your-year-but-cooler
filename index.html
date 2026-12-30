@@ -134,7 +134,8 @@ footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 40px; padding-l
 footer .lead { margin: 0 0 24px; }
 .more { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 14px; }
 .more a { padding: 8px 0; }
-.small { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 40px; }
+.small { grid-column: 1 / -1; margin-top: 40px; }
+.from { margin-top: 32px; }
 .share { border: 1.5px solid var(--navy); padding: 24px; }
 .share p { margin-top: 6px; }
 .story { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
@@ -156,8 +157,8 @@ footer .lead { margin: 0 0 24px; }
   .work, .piece { grid-template-columns: minmax(0, 1fr); }
   .art { position: static; }
   .frame { max-height: none; }
-  footer .wrap, .small, .story { grid-template-columns: minmax(0, 1fr); }
-  .small { gap: 16px; margin-top: 16px; }
+  footer .wrap, .story { grid-template-columns: minmax(0, 1fr); }
+  .small { margin-top: 16px; }
   .share { margin-top: 32px; }
 }
 @media (max-width: 560px) {
@@ -206,6 +207,7 @@ footer .lead { margin: 0 0 24px; }
   <div class="tabs" id="tabs"><div class="row"><button aria-pressed="true" data-style="">A mix</button><button aria-pressed="false" data-style="strokes">Strokes</button><button aria-pressed="false" data-style="burst">Burst</button><button aria-pressed="false" data-style="ether">Ether</button></div>
   <p id="about"></p><img class="arrow" src="brand/arrow.svg" alt=""></div>
   <ul class="wall" id="years"></ul>
+  <p class="quiet from">The gallery uses public quarterly reports. Company names and colors belong to their owners, who have nothing to do with this.</p>
 </section>
 
 <section class="wrap band" id="how">
@@ -222,7 +224,7 @@ footer .lead { margin: 0 0 24px; }
 
 <section class="wrap band" id="make">
   <h2>Draw your year</h2>
-  <p class="lead">You need sales and profit for this year and last year. That’s it. The picture is drawn on your own phone or computer, so your numbers never leave it.</p>
+  <p class="lead">You need sales and profit for this year and last year. That’s it. The picture is drawn on your own phone or computer, so your numbers never leave it. The picture won’t show your amounts, but it does show if the year was good or bad, so think before you post.</p>
   <div class="work">
   <form id="form" autocomplete="off">
     <fieldset class="step"><legend class="unseen">Pick a style</legend><span class="n" aria-hidden="true">1</span><div>
@@ -286,12 +288,8 @@ footer .lead { margin: 0 0 24px; }
   <h2>Hey, I’m Dmitry</h2>
   <div><p class="lead">I’m a former engineer who went on to run brand and creative teams. Now I build AI that powers your business (or has some fun with it, like this).</p>
   <p class="row"><a class="button main" href="https://www.linkedin.com/in/dmitryshamis" target="_blank" rel="noopener">Come say hi</a></p>
-  <p class="more"><a href="https://www.thecreativebrand.io/whats-your-process" target="_blank" rel="noopener">Listen to my podcast</a><a href="https://thebriefcreative.io" target="_blank" rel="noopener">Read my newsletter</a></p></div>
-  <div class="quiet small">
-    <p>Your numbers stay on your device. The picture won’t show your amounts, but it does show if the year was good or bad, so think before you post.</p>
-    <p>The gallery uses public quarterly reports. Company names and colors belong to their owners, who have nothing to do with this.</p>
-    <p>An experiment by Dmitry Shamis at <a href="https://thecreativebrand.io">The Creative Brand</a>. It’s free, and <a href="https://github.com/dmitryshamis/your-year-but-cooler">the code is open</a>.</p>
-  </div>
+  <p class="more"><a href="https://thebriefcreative.io" target="_blank" rel="noopener">The Brief Creative newsletter</a><a href="https://www.thecreativebrand.io/whats-your-process" target="_blank" rel="noopener">What’s Your Process? podcast</a></p></div>
+  <p class="quiet small">An experiment by Dmitry Shamis at <a href="https://thecreativebrand.io">The Creative Brand</a>. It’s free, and <a href="https://github.com/dmitryshamis/your-year-but-cooler">the code is open</a>.</p>
 </div></footer>
 
 <script>
