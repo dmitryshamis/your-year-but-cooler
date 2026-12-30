@@ -75,7 +75,10 @@ nav a:hover { color: var(--lapis); text-decoration: underline; }
 .way { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
 .way h3 { font-size: 2.2rem; margin-bottom: 10px; }
 .way > div { padding-right: 16px; }
-.way button { margin-top: 18px; }
+.way dl { display: grid; grid-template-columns: 6rem minmax(0, 1fr); margin-top: 18px; font-size: 1rem; line-height: 1.35; }
+.way dt, .way dd { border-top: 1px solid #d5d5d2; padding: 9px 0; }
+.way dt { font-family: var(--title); font-weight: 600; }
+.way button { margin-top: 14px; }
 figcaption { margin-top: 12px; font-size: 1rem; line-height: 1.35; }
 figcaption b { display: block; font-size: 1.1rem; }
 
@@ -233,7 +236,7 @@ footer .lead { margin: 0 0 24px; }
         <label class="pick"><input type="radio" name="style" value="ether" checked><img src="gallery/nvidia-2024-ether.jpg" alt="">Ether</label>
         <label class="pick"><input type="radio" name="style" value="burst"><img src="gallery/nvidia-2024-burst.jpg" alt="">Burst</label>
         <label class="pick"><input type="radio" name="style" value="strokes"><img src="gallery/nvidia-2024-strokes.jpg" alt="">Strokes</label>
-      </div></div></fieldset>
+      </div><p id="hint" class="aid">Your year as light. It spreads as you grow and drains if you lose money.</p></div></fieldset>
     <div class="step"><span class="n" aria-hidden="true">2</span><div>
       <h3>Add your numbers</h3>
       <p>Sales and profit are both on your profit and loss report. Any currency works, and so do thousands or millions, as long as you use the same one throughout.</p>
@@ -313,11 +316,17 @@ const COLUMNS = ["revenue", "net_income", "gross_profit"];
 const LABELS = ["Sales", "Net profit", "Gross profit"];
 const MEANS = ["Everything you brought in. Also called revenue.", "What was left after every cost. If you lost money, start with a minus.", "Optional. Sales, minus what it cost to make what you sold."];
 const STYLES = {
-  strokes: { about: "One brushstroke for each quarter.", read: "Growth makes the strokes bigger. Good quarters climb, and bad ones fall and run dry.",
+  strokes: { about: "Your year as one line. A brushstroke per quarter, climbing or falling.",
+    idea: "This is the one you can read like a story. Your year is a single line, painted in four brushstrokes, one for each quarter. Follow it and you can see where things took off, or where they turned.",
+    parts: ["How big each stroke is.", "Making money sends a stroke up and lightens the paint. Losing it pulls the stroke down until the brush runs dry.", "The black along the edge of the paint.", "How wide the line swings from side to side."], read: "Growth makes the strokes bigger. Good quarters climb, and bad ones fall and run dry.",
     good: "Big, bright strokes, each one climbing.", bad: "The strokes fall, darken and run out of paint." },
-  burst: { about: "A crowd of small marks, all on the move.", read: "Growth sends the crowd further and faster. A loss blows part of it away.",
+  burst: { about: "Your year as a crowd. It surges as you grow and scatters if you lose money.",
+    idea: "This one is all about momentum. Picture thousands of brush marks moving together, like a crowd or a flock of birds. Each quarter is a new surge, and it carries on from the one before.",
+    parts: ["How far and how fast the crowd runs.", "How light the marks are. Lose money and part of the crowd breaks off and blows away.", "The dark marks mixed into the crowd.", "How many marks there are. Gain customers and the crowd grows. Lose them and it shrinks."], read: "Growth sends the crowd further and faster. A loss blows part of it away.",
     good: "The crowd surges and fills the canvas.", bad: "It thins out, and pieces break away." },
-  ether: { about: "Glowing gas, seen through folded glass.", read: "Growth pushes the glow outward, and profit makes it brighter. A loss drains the light.",
+  ether: { about: "Your year as light. It spreads as you grow and drains if you lose money.",
+    idea: "This one is more of a feeling. Your year is a cloud of glowing gas, and each quarter sends out its own wave of light. You see it through four sheets of folded glass, one per quarter. The more a quarter changed, the more its glass bends the light.",
+    parts: ["How far the light spreads.", "How hot and bright it glows. Lose money and it drains down to a few threads.", "The dark dust that hides some of the light.", "How much gas there is to light up."], read: "Growth pushes the glow outward, and profit makes it brighter. A loss drains the light.",
     good: "The light spreads until it fills the frame.", bad: "It drains down to a last few threads." },
 };
 
@@ -500,6 +509,7 @@ $("form").onchange = e => {
 };
 function choose(s) {
   document.querySelector(`[name=style][value=${s}]`).checked = true;
+  $("hint").textContent = STYLES[s].about;
   if (latest || $("draw").disabled) return;
   $("img").src = file(0, s); $("img").alt = `Nvidia’s 2024 in the ${titled(s)} style`;
 }
@@ -520,7 +530,7 @@ function hang(pick) {
 }
 $("tabs").onclick = e => e.target.dataset.style != null && hang(e.target.dataset.style);
 
-$("ways").innerHTML = ["ether", "burst", "strokes"].map(s => `<article class="way"><div><h3>${titled(s)}</h3><p>${STYLES[s].about} ${STYLES[s].read}</p><button type="button" data-style="${s}">Draw mine in ${titled(s)}</button></div>` +
+$("ways").innerHTML = ["ether", "burst", "strokes"].map(s => `<article class="way"><div><h3>${titled(s)}</h3><p>${STYLES[s].idea}</p><dl>${["Growth", "Profit", "Costs", "Customers"].map((k, i) => `<dt>${k}</dt><dd>${STYLES[s].parts[i]}</dd>`).join("")}</dl><button type="button" data-style="${s}">Draw mine in ${titled(s)}</button></div>` +
   [[0, "A great year", "good"], [10, "A hard year", "bad"]].map(([i, title, k]) => `<figure><img class="shot" loading="lazy" src="${file(i, s)}" alt="${YEARS[i][4]}’s ${YEARS[i][1]} in the ${titled(s)} style"><figcaption><b>${title}</b>${STYLES[s][k]} ${YEARS[i][4]}, ${YEARS[i][1]}.</figcaption></figure>`).join("") + "</article>").join("");
 $("ways").onclick = e => { if (e.target.dataset.style) { choose(e.target.dataset.style); $("make").scrollIntoView(); } };
 
