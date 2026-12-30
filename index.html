@@ -130,7 +130,15 @@ dialog::backdrop { background: rgba(11, 21, 48, .82); }
 .piece li { display: grid; grid-template-columns: 7.4rem 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid #d5d5d2; line-height: 1.3; }
 .close { position: sticky; top: 20px; z-index: 1; display: flex; margin: 20px 20px -64px auto; min-height: 44px; }
 footer { margin-top: clamp(80px, 10vw, 128px); padding-top: 32px; padding-bottom: 64px; }
-footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 28px; padding-left: 0; padding-right: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; width: calc(100% - 2 * clamp(20px, 4vw, 48px)); max-width: 1208px; }
+footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 40px; padding-left: 0; padding-right: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: calc(100% - 2 * clamp(20px, 4vw, 48px)); max-width: 1208px; }
+footer .lead { margin: 0 0 24px; }
+.small { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 40px; }
+.share { border: 1.5px solid var(--navy); padding: 24px; }
+.share p { margin-top: 6px; }
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.story h2 { max-width: 8em; }
+.story p { font-size: 1.15rem; max-width: 33em; }
+.story p + p { margin-top: 1em; }
 
 @media (max-width: 860px) {
   .hero { grid-template-columns: 1fr; gap: 14px; padding-top: 8px; padding-bottom: 26px; }
@@ -146,7 +154,9 @@ footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 28px; padding-l
   .work, .piece { grid-template-columns: minmax(0, 1fr); }
   .art { position: static; }
   .frame { max-height: none; }
-  footer .wrap { grid-template-columns: 1fr; }
+  footer .wrap, .small, .story { grid-template-columns: minmax(0, 1fr); }
+  .small { gap: 16px; margin-top: 16px; }
+  .share { margin-top: 32px; }
 }
 @media (max-width: 560px) {
   :root { font-size: 18px; }
@@ -247,6 +257,18 @@ footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 28px; padding-l
     <div class="row" id="after" hidden><a class="button main" id="save">Save picture</a><button type="button" id="large">Draw it large, for print</button></div>
   </div>
   </div>
+  <div class="share"><h3>Made one you love?</h3><p>Post it on LinkedIn and <a href="https://www.linkedin.com/in/dmitryshamis" target="_blank" rel="noopener">tag me</a>. I’m starting a collection.</p></div>
+</section>
+
+<section class="wrap band story" id="story">
+  <h2>I’ve wanted to make this for years</h2>
+  <div>
+    <p>Around 2018, when I first started playing with generative AI, I got really excited about an idea. Every company ends its year with a boring year in review that nobody cared about. I thought what if you could turn them into art? Not just another chart. Something in your colors that you’d actually hang on a wall.</p>
+    <p>And I didn’t want to stop there. I wanted to rent studios in SoHo, Beverly Hills, Paris, Tokyo and fill them with companies’ years.</p>
+    <p>It was going to take a lot of time and money, so it stayed an idea. But I never stopped thinking about it.</p>
+    <p>Then in December 2026 I sat down with Claude and built it in a few days. Kinda wild, no?</p>
+    <p>No studio in SoHo (yet... hmu if you’ve got a space). But you can <a href="#make">draw your own year</a> right now.</p>
+  </div>
 </section>
 </main>
 
@@ -258,10 +280,15 @@ footer .wrap { border-top: 1.5px solid var(--navy); padding-top: 28px; padding-l
     <button class="main" id="use">Try these numbers yourself</button></div>
 </div></dialog>
 
-<footer><div class="wrap quiet">
-  <p>An experiment by Dmitry Shamis at <a href="https://thecreativebrand.io">The Creative Brand</a>. It’s free, and <a href="https://github.com/dmitryshamis/your-year-but-cooler">the code is open</a>.</p>
-  <p>A picture shows whether a year went well or badly, but never the amounts. If even that is private, think before you post it.</p>
-  <p>The gallery is drawn from public quarterly reports. Company names and colors belong to their owners, who have nothing to do with this project.</p>
+<footer><div class="wrap">
+  <h2>Hey, I’m Dmitry</h2>
+  <div><p class="lead">I’m a former engineer who went on to run brand and creative teams. Now I build AI that powers your business (or has some fun with it, like this).</p>
+  <p class="row"><a class="button main" href="https://www.linkedin.com/in/dmitryshamis" target="_blank" rel="noopener">Come say hi</a></p></div>
+  <div class="quiet small">
+    <p>Your numbers stay on your device. The picture won’t show your amounts, but it does show if the year was good or bad, so think before you post.</p>
+    <p>The gallery uses public quarterly reports. Company names and colors belong to their owners, who have nothing to do with this.</p>
+    <p>An experiment by Dmitry Shamis at <a href="https://thecreativebrand.io">The Creative Brand</a>. It’s free, and <a href="https://github.com/dmitryshamis/your-year-but-cooler">the code is open</a>.</p>
+  </div>
 </div></footer>
 
 <script>
