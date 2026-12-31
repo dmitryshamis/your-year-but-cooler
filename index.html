@@ -63,7 +63,9 @@ nav a:hover { color: var(--lapis); text-decoration: underline; }
 .wall button:hover :is(img, video) { box-shadow: 0 0 0 4px var(--lapis); }
 .wall b { display: block; font-size: 1.15rem; line-height: 1.15; margin-top: 14px; }
 .wall span { display: block; font: 400 1rem/1.35 Newsreader, Georgia, serif; color: var(--navy); margin-top: 2px; }
-.wall .play { position: absolute; top: 12px; right: 12px; min-height: 44px; padding: 12px 14px 9px; }
+.screen { position: relative; margin: 0; }
+:is(.wall, .screen) .play { position: absolute; top: 12px; right: 12px; min-height: 44px; padding: 12px 14px 9px; }
+.screen .play { top: auto; bottom: 12px; }
 .yours { display: grid; aspect-ratio: 1; place-content: center; text-align: center; padding: 16px; font: 600 1.6rem/1.1 var(--title); border: 1.5px dashed var(--navy); color: var(--navy); text-decoration: none; }
 .yours:hover { color: var(--lapis); border-color: var(--lapis); }
 .band { padding-top: clamp(80px, 10vw, 128px); }
@@ -280,7 +282,7 @@ footer .lead { margin: 0 0 24px; }
 </main>
 
 <dialog id="piece" aria-labelledby="who"><button class="close" id="close">Close</button><div class="piece">
-  <img id="big" class="shot" alt="">
+  <figure class="screen"><img id="big" class="shot" alt=""><video id="film" class="shot" muted playsinline hidden></video><button type="button" class="play" id="roll" hidden>Play</button></figure>
   <div><h2 id="who"></h2><p id="what"></p>
     <div class="tabs" id="looks"><button data-style="ether">Ether</button><button data-style="burst">Burst</button><button data-style="strokes">Strokes</button></div>
     <p id="read"></p><ol id="facts"></ol>
@@ -523,11 +525,14 @@ function hang(pick) {
     return `<li><button type="button" data-i="${i}" data-style="${s}">${film ? `<video src="brand/hero.mp4" poster="${file(0, s)}" muted playsinline preload="${still ? "none" : "auto"}"></video>` : `<img ${i > 6 ? 'loading="lazy" ' : ""}src="${file(i, s)}" alt="">`}<b>${name}, ${year}</b><span>${note}</span></button>${film ? '<button type="button" class="play">Play</button>' : ""}</li>`;
   }).join("") + `<li><a class="yours" href="#make">Yours goes here</a></li>`;
   const film = document.querySelector("#years video"); if (!film) return;
-  const play = document.querySelector("#years .play");
+  roll(film, document.querySelector("#years .play"));
+  start(film);
+}
+function roll(film, play) {
   film.onplay = () => play.textContent = "Pause"; film.onpause = () => play.textContent = "Play";
   play.onclick = () => film.paused ? film.play() : film.pause();
-  if (!still) film.play().catch(() => {});  // some phones only play when asked
 }
+const start = film => still || film.play().catch(() => {});  // some phones only play when asked
 $("tabs").onclick = e => e.target.dataset.style != null && hang(e.target.dataset.style);
 
 $("ways").innerHTML = ["ether", "burst", "strokes"].map(s => `<article class="way"><div><h3>${titled(s)}</h3><p>${STYLES[s].idea}</p><dl>${["Growth", "Profit", "Costs", "Customers"].map((k, i) => `<dt>${k}</dt><dd>${STYLES[s].parts[i]}</dd>`).join("")}</dl><button type="button" data-style="${s}">Draw mine in ${titled(s)}</button></div>` +
@@ -540,8 +545,17 @@ function look(s) {
   shown.style = s;
   $("big").src = file(shown.i, s); $("big").alt = `${YEARS[shown.i][4]}’s ${YEARS[shown.i][1]} in the ${titled(s)} style`;
   $("read").textContent = STYLES[s].read;
+  // Ether pictures have a film that ends on the still. It only downloads when someone opens one.
+  const film = $("film"), on = s == "ether";
+  $("big").hidden = on; film.hidden = $("roll").hidden = !on;
+  if (!on) return stop();
+  film.poster = $("big").src; film.setAttribute("aria-label", $("big").alt); film.preload = still ? "none" : "auto";
+  film.src = file(shown.i, s).replace(".jpg", ".mp4"); start(film);
   document.querySelectorAll("#looks button").forEach(b => b.setAttribute("aria-pressed", b.dataset.style == s));
 }
+function stop() { $("film").pause(); $("film").removeAttribute("src"); $("film").load(); $("roll").textContent = "Play"; }
+roll($("film"), $("roll"));
+$("piece").onclose = stop;
 function facts(text, end) {
   const [head, ...rows] = text.trim().split(/\r?\n/).map(l => l.split(","));
   const at = k => head.indexOf(k), last = rows.findIndex(r => r[at("quarter_end")] == end);
@@ -555,6 +569,7 @@ $("years").onclick = async e => {
   const [name, year, , end, title, note] = YEARS[b.dataset.i];
   shown = { i: +b.dataset.i };
   $("who").textContent = `${title}, ${year}`; $("what").textContent = note; $("facts").innerHTML = "";
+  document.querySelector("#years video")?.pause();
   look(b.dataset.style); $("piece").showModal(); $("piece").scrollTop = 0;
   const mine = shown;
   try {
